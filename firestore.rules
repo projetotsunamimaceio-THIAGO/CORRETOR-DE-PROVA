@@ -1,0 +1,92 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidExamTemplate(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'examCode', 'discipline', 'className',
+        'maxScore', 'questionCount', 'questions', 'types', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'title', 'examCode', 'discipline', 'className',
+        'maxScore', 'questionCount', 'questions', 'types', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.examCode is string && data.examCode.size() >= 1 && data.examCode.size() <= 40
+      && data.discipline is string && data.discipline.size() >= 1 && data.discipline.size() <= 80
+      && data.className is string && data.className.size() >= 1 && data.className.size() <= 60
+      && data.maxScore is number && data.maxScore >= 0 && data.maxScore <= 1000
+      && data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 40
+      && data.questions is list
+      && data.questions.size() == data.questionCount
+      && data.questions.size() >= 1 && data.questions.size() <= 40
+      && data.questions[0] is map
+      && data.questions[0].keys().hasAll(['type', 'points'])
+      && data.questions[0].keys().hasOnly(['type', 'points'])
+      && data.questions[0].type in ['obj', 'open']
+      && data.questions[0].points is number && data.questions[0].points >= 0 && data.questions[0].points <= 100
+      && data.types is map
+      && data.types.size() >= 1 && data.types.size() <= 4
+      && data.types.keys().hasOnly(['A', 'B', 'C', 'D'])
+      && data.notes is string && data.notes.size() <= 400
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /examTemplates/{examId} {
+      allow get: if isSignedIn() && isValidId(examId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isEmailVerified()
+        && isValidId(examId)
+        && isValidExamTemplate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(examId)
+        && existing().ownerId == request.auth.uid
+        && isValidExamTemplate(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'examCode', 'discipline', 'className',
+          'maxScore', 'questionCount', 'questions', 'types',
+          'notes', 'updatedAt'
+        ]);
+
+      allow delete: if isEmailVerified()
+        && isValidId(examId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

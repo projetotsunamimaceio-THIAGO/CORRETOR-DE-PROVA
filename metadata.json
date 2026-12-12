@@ -1,0 +1,6 @@
+{
+  "name": "Corretor Óptico em Lote",
+  "description": "Aplicativo web 100% local no navegador para configurar avaliações com múltiplos tipos de gabarito, gerar cartões-resposta A4, corrigir provas em lote via OMR e OCR sem IA externa e emitir relatórios por tipo e geral da turma.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

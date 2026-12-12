@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "ExamTemplate": {
+      "title": "ExamTemplate",
+      "description": "Avaliação configurada pelo professor com questões mistas (Marcar X e Aberta), pontuação individual e múltiplos tipos de gabarito (A, B, C, D).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do professor proprietário do gabarito."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Título da avaliação."
+        },
+        "examCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Código identificador da prova impresso no cartão-resposta."
+        },
+        "discipline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Disciplina da avaliação."
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Turma ou série."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Nota máxima total calculada pela soma das questões."
+        },
+        "questionCount": {
+          "type": "number",
+          "description": "Quantidade total de questões (1 a 40)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Lista ordenada das questões com tipo ('obj' ou 'open') e pontuação."
+        },
+        "types": {
+          "type": "object",
+          "description": "Mapa de tipos de gabarito (A, B, C, D) com suas sequências de respostas."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Observações opcionais do professor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data/hora de criação validada pelo servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data/hora da última atualização validada pelo servidor."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "examCode",
+        "discipline",
+        "className",
+        "maxScore",
+        "questionCount",
+        "questions",
+        "types",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/examTemplates/{examId}": {
+      "schema": {
+        "$ref": "#/entities/ExamTemplate"
+      },
+      "description": "Coleção principal do Banco de Gabaritos por professor autenticado."
+    }
+  }
+}
